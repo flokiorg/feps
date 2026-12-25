@@ -1,38 +1,36 @@
 name: Point pull requests to grasp
 
+# A schedule, not a pull request event: the run is the base workflow alone, and no PR's code or
+# event text reaches it. It lists the open PRs and comments once on each.
 on:
-  pull_request_target:
-    types: [opened]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
 
 permissions:
   pull-requests: write
 
 concurrency:
-  group: grasp-pr-pointer-${{ github.event.pull_request.number }}
+  group: grasp-pr-pointer
   cancel-in-progress: false
 
 jobs:
   point-home:
     if: github.repository == 'flokiorg/feps'
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      # Use only the base workflow and event data. No checkout or PR code runs.
+      # Use only the base workflow and API data. No checkout or PR code runs.
       - name: Post the contribution pointer
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           node --input-type=module <<'JS'
-          const { readFile } = await import('node:fs/promises');
-          const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
           const repository = 'flokiorg/feps';
-          if (process.env.GITHUB_EVENT_NAME !== 'pull_request_target' ||
-              event.action !== 'opened' || event.repository?.full_name !== repository ||
-              event.pull_request?.base?.repo?.full_name !== repository ||
-              !Number.isSafeInteger(event.number) || event.number < 1 ||
-              event.pull_request?.number !== event.number) {
-            throw new Error('Unexpected pull request event');
+          if (!['schedule', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME) ||
+              process.env.GITHUB_REPOSITORY !== repository) {
+            throw new Error('Unexpected run');
           }
           const body = [
             'Thanks for contributing. Please send this pull request to Flokicoin’s grasp repository, where feps is reviewed and merged:',
@@ -41,7 +39,7 @@ jobs:
             '',
             'Use [ngit](https://ngit.dev) to clone that address and send your change from a `pr/` branch. This GitHub repository is the readable mirror.'
           ].join('\n');
-          const endpoint = `https://api.github.com/repos/${repository}/issues/${event.number}/comments`;
+          const api = `https://api.github.com/repos/${repository}`;
           async function request(url, method = 'GET', payload) {
             const response = await fetch(url, {
               method,
@@ -55,19 +53,30 @@ jobs:
               },
               ...(payload === undefined ? {} : { body: JSON.stringify(payload) })
             });
-            if (!response.ok) throw new Error(`GitHub comment request failed: ${response.status}`);
+            if (!response.ok) throw new Error(`GitHub request failed: ${response.status}`);
             return response.json();
           }
-          let found = false;
-          for (let page = 1; page <= 10; page++) {
-            const comments = await request(`${endpoint}?per_page=100&page=${page}`);
-            if (!Array.isArray(comments)) throw new Error('Unexpected comment list');
-            if (comments.some(comment => comment.user?.login === 'github-actions[bot]' && comment.body === body)) {
-              found = true;
-              break;
+          // Up to 1000 items a list; past that the run stops rather than skip some.
+          async function list(url, check) {
+            const items = [];
+            for (let page = 1; page <= 10; page++) {
+              const batch = await request(`${url}&page=${page}`);
+              if (!Array.isArray(batch)) throw new Error('Unexpected list');
+              items.push(...batch);
+              if (check && batch.some(check)) return items;
+              if (batch.length < 100) return items;
             }
-            if (comments.length < 100) break;
-            if (page === 10) throw new Error('Too many comments to check for an existing pointer');
+            throw new Error('Too many items to check');
           }
-          if (!found) await request(endpoint, 'POST', { body });
+          const pulls = await list(`${api}/pulls?state=open&per_page=100`);
+          for (const pull of pulls) {
+            const number = pull?.number;
+            if (!Number.isSafeInteger(number) || number < 1 || pull.base?.repo?.full_name !== repository) {
+              throw new Error('Unexpected pull request');
+            }
+            const endpoint = `${api}/issues/${number}/comments`;
+            const pointed = comment => comment?.user?.login === 'github-actions[bot]' && comment.body === body;
+            const comments = await list(`${endpoint}?per_page=100`, pointed);
+            if (!comments.some(pointed)) await request(endpoint, 'POST', { body });
+          }
           JS
