@@ -1,0 +1,73 @@
+name: Point pull requests to grasp
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: grasp-pr-pointer-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  point-home:
+    if: github.repository == 'flokiorg/feps'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      # Use only the base workflow and event data. No checkout or PR code runs.
+      - name: Post the contribution pointer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const { readFile } = await import('node:fs/promises');
+          const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const repository = 'flokiorg/feps';
+          if (process.env.GITHUB_EVENT_NAME !== 'pull_request_target' ||
+              event.action !== 'opened' || event.repository?.full_name !== repository ||
+              event.pull_request?.base?.repo?.full_name !== repository ||
+              !Number.isSafeInteger(event.number) || event.number < 1 ||
+              event.pull_request?.number !== event.number) {
+            throw new Error('Unexpected pull request event');
+          }
+          const body = [
+            'Thanks for contributing. Please send this pull request to Flokicoin’s grasp repository, where feps is reviewed and merged:',
+            '',
+            '`nostr://npub1lfwkfe3kt60wa3nqeysmwz3t7h7n3p0zpruqd7yzlqf500rnp68qxzkjuj/grasp.flokicoin.org/feps`',
+            '',
+            'Use [ngit](https://ngit.dev) to clone that address and send your change from a `pr/` branch. This GitHub repository is the readable mirror.'
+          ].join('\n');
+          const endpoint = `https://api.github.com/repos/${repository}/issues/${event.number}/comments`;
+          async function request(url, method = 'GET', payload) {
+            const response = await fetch(url, {
+              method,
+              redirect: 'error',
+              signal: AbortSignal.timeout(15000),
+              headers: {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+                'X-GitHub-Api-Version': '2026-03-10'
+              },
+              ...(payload === undefined ? {} : { body: JSON.stringify(payload) })
+            });
+            if (!response.ok) throw new Error(`GitHub comment request failed: ${response.status}`);
+            return response.json();
+          }
+          let found = false;
+          for (let page = 1; page <= 10; page++) {
+            const comments = await request(`${endpoint}?per_page=100&page=${page}`);
+            if (!Array.isArray(comments)) throw new Error('Unexpected comment list');
+            if (comments.some(comment => comment.user?.login === 'github-actions[bot]' && comment.body === body)) {
+              found = true;
+              break;
+            }
+            if (comments.length < 100) break;
+            if (page === 10) throw new Error('Too many comments to check for an existing pointer');
+          }
+          if (!found) await request(endpoint, 'POST', { body });
+          JS
