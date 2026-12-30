@@ -23,7 +23,7 @@ on GitHub, because we can't answer them.
 3. Open the pull request on our server. It is reviewed like any other.
 4. Once it is merged there or declined, add its one answer to `close_pulls` in `deploy/github.yaml` of org-flokicoin.
    Each pull request can be answered once, and the list holds 20 lines: with each new line, take out those that are closed.
-   The text is public. Write the GitHub name without an @, and copy no links from the pull request into it.
+   An answer holds 300 characters at most. It is public. Write the GitHub name without an @, and copy no links from the pull request into it.
 
 Merged: "Thank you, <name>. Your change is in: https://github.com/flokiorg/feps/commit/<commit>. We merge on our own git
 server, so GitHub shows this as closed."
