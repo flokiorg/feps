@@ -1,7 +1,8 @@
-<!-- This GitHub repository is the readable mirror of feps. -->
+<!-- What does this change or idea do, and why? One or two sentences are enough. -->
 
-Thanks for contributing. Please send this pull request to Flokicoin’s grasp repository, where feps is reviewed and merged:
 
-`nostr://npub1lfwkfe3kt60wa3nqeysmwz3t7h7n3p0zpruqd7yzlqf500rnp68qxzkjuj/grasp.flokicoin.org/feps`
 
-Use [ngit](https://ngit.dev) to clone that address and send your change from a `pr/` branch. A pull request opened here is not merged.
+<!--
+Within three days this pull request gets one answer and is closed with it, also when your change is in: we merge on our
+own git server, with your name on the commits. We can't write comments here. More: CONTRIBUTING.md
+-->

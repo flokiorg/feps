@@ -1,9 +1,6 @@
-> [!IMPORTANT]
-> **This repository has moved to Flokicoin's own git server.**
-> Development of `feps` now happens at
-> `nostr://npub1lfwkfe3kt60wa3nqeysmwz3t7h7n3p0zpruqd7yzlqf500rnp68qxzkjuj/grasp.flokicoin.org/feps`,
-> with its full history. This GitHub copy stays readable, but new changes, issues and pull requests go to the new home.
-> To clone it: install [ngit](https://ngit.dev) and run `git clone nostr://npub1lfwkfe3kt60wa3nqeysmwz3t7h7n3p0zpruqd7yzlqf500rnp68qxzkjuj/grasp.flokicoin.org/feps`.
+> [!NOTE]
+> **Send your FEP as a pull request on GitHub.** We review and merge on Flokicoin's own git server, and a member brings
+> your pull request there for you, with your name on it. How it works: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 # FEPs: Fun Enhancement Possibilities
 
@@ -13,17 +10,15 @@ FEPs are the blueprints, protocols, and playful prototypes shaping the next chap
 
 ## The FEP Process
 
-Anyone can write and submit a FEP. Right now, the process includes a minor manual check to prevent spam, which will eventually be replaced by a permissionless Proof-of-Work (PoW) system. 
+Anyone can write and submit a FEP. We don't judge whether an idea is good, only whether it is a FEP and not spam.
 
-Here is how to get your FEP published and discussed:
+1. **Draft it:** Fork [flokiorg/feps](https://github.com/flokiorg/feps) and add a Markdown file named by the next free number, like `fep-02.md`. What goes in it: [FEP Structure](#fep-structure).
+2. **Open a pull request** on GitHub. Say in one or two sentences what the idea is.
+3. **Get one answer within three days.** Your FEP is in as a Draft, with a link to the commit. Or it isn't, with the reason and what would change that.
 
-1. **Draft it:** Fork this repository and create a new Markdown file for your proposition. Name it according to the next available number (e.g., `12.md`).
-2. **Open a PR:** Open a Pull Request (PR) to this repository (`flokiorg/feps`). 
-3. **Share it:** Our community is on Nostr, the way in opens soon. See [docs.flokicoin.org/join](https://docs.flokicoin.org/join).
-4. **Quick check:** A maintainer does a quick validity check (we are not judging the idea, just filtering spam).
-5. **Discuss:** Until the community opens, discussion happens on your PR.
+We can't write comments on GitHub, so the answer is final and closes the pull request. To try again, open a new one. Talk about FEPs happens in our community on Nostr, and [the way in opens soon](https://docs.flokicoin.org/join).
 
-> **Note for Authors:** Once your FEP is live, you are responsible for answering questions on your PR and updating the spec as the idea evolves.
+> **Note for Authors:** To change your FEP later, send another pull request the same way.
 
 
 ## Index
@@ -35,7 +30,7 @@ Here is how to get your FEP published and discussed:
 
 ## FEP Statuses
 
-* **Draft:** The FEP is currently being written, reviewed, or actively discussed.
+* **Draft:** The FEP is currently being written, reviewed, or actively worked on.
 * **Active:** The FEP is considered a standard or a live experiment currently in use by the community.
 * **Final:** The FEP is complete, successfully implemented, and no longer subject to major changes.
 * **Obsolete:** The FEP has been superseded by a newer FEP or is no longer relevant.
