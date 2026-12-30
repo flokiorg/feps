@@ -12,7 +12,7 @@ FEPs are the blueprints, protocols, and playful prototypes shaping the next chap
 
 Anyone can write and submit a FEP. We don't judge whether an idea is good, only whether it is a FEP and not spam.
 
-1. **Draft it:** Fork [flokiorg/feps](https://github.com/flokiorg/feps) and add a Markdown file named by the next free number, like `fep-02.md`. What goes in it: [FEP Structure](#fep-structure).
+1. **Draft it:** Fork [flokiorg/feps](https://github.com/flokiorg/feps) and add a Markdown file named by the next free number, like `fep-02.md`. Copy [fep-template.md](fep-template.md) to start; what goes in it: [FEP Structure](#fep-structure).
 2. **Open a pull request** on GitHub. Say in one or two sentences what the idea is.
 3. **Get one answer within three days.** Your FEP is in as a Draft, with a link to the commit. Or it isn't, with the reason and what would change that.
 
