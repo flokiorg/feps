@@ -19,11 +19,11 @@ Here is how to get your FEP published and discussed:
 
 1. **Draft it:** Fork this repository and create a new Markdown file for your proposition. Name it according to the next available number (e.g., `12.md`).
 2. **Open a PR:** Open a Pull Request (PR) to this repository (`flokiorg/feps`). 
-3. **Share it in Discord:** Join the Lokichain Discord and drop your PR link in the 💬 **#discussion** channel.
-4. **Get the Role:** A maintainer will do a quick validity check (we are not judging the idea, just filtering spam) and grant you the `@FEP Author` role.
-5. **Publish & Discuss:** Use your new role to create an official thread in the 🧩 **#feps** Discord forum. 
+3. **Share it:** Our community is on Nostr, the way in opens soon. See [docs.flokicoin.org/join](https://docs.flokicoin.org/join).
+4. **Quick check:** A maintainer does a quick validity check (we are not judging the idea, just filtering spam).
+5. **Discuss:** Until the community opens, discussion happens on your PR.
 
-> **Note for Authors:** Once your FEP is live, you are responsible for maintaining your Discord thread, answering community questions, and updating your GitHub PR/Spec as the idea evolves. 
+> **Note for Authors:** Once your FEP is live, you are responsible for answering questions on your PR and updating the spec as the idea evolves.
 
 
 ## Index
@@ -35,7 +35,7 @@ Here is how to get your FEP published and discussed:
 
 ## FEP Statuses
 
-* **Draft:** The FEP is currently being written, reviewed, or actively discussed in the Discord forum.
+* **Draft:** The FEP is currently being written, reviewed, or actively discussed.
 * **Active:** The FEP is considered a standard or a live experiment currently in use by the community.
 * **Final:** The FEP is complete, successfully implemented, and no longer subject to major changes.
 * **Obsolete:** The FEP has been superseded by a newer FEP or is no longer relevant.
